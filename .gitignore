@@ -1,0 +1,10 @@
+.agent/
+.agents/
+.gemini/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.dmp
+.DS_Store
+Thumbs.db

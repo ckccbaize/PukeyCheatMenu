@@ -1,0 +1,14 @@
+{
+  "name": "PukeyCheatMenu",
+  "displayName": "PukeyCheatMenu (Unofficial Fan Mod)",
+  "version": "0.4.0",
+  "author": "ckccbaize",
+  "description": "Unofficial in-game native UMG cheat menu for PUKEY GODDESS SHOT TRICK, built on PukeyModKit (PukeyFramework).",
+  "requires": {
+    "UE4SS": ">=4.0.0",
+    "PukeyModKit": ">=0.4.0"
+  },
+  "gameVersion": "1.0.0",
+  "hotkeys": ["F1", "F2", "F3", "F4", "F5", "F6"],
+  "unofficial": true
+}
