@@ -1,6 +1,6 @@
 local PF = require("PukeyFramework")
 
-PF.Log.Info("CheatMenu", "=== PukeyCheatMenu v0.5.0 (Settings + i18n + Keybinds) Initializing ===")
+PF.Log.Info("CheatMenu", "=== PukeyCheatMenu v0.5.0 (Press-to-Bind + i18n) Initializing ===")
 
 -- 配置文件路径（自动持久化语言与按键绑定）
 local CONFIG_PATH = "ue4ss/Mods/PukeyCheatMenu/user_config.ini"
@@ -14,7 +14,7 @@ local DEFAULT_KEYS = {
     bust    = "F6",
 }
 
--- 可绑定安全按键池（自动避开 F8/F9/F10/F11 框架与控制台热键）
+-- 全键盘可绑定安全按键池（自动避开 F8/F9/F10/F11 框架与控制台热键）
 local KEY_POOL = {
     { name = "F1",        code = Key.F1 },
     { name = "F2",        code = Key.F2 },
@@ -24,11 +24,41 @@ local KEY_POOL = {
     { name = "F6",        code = Key.F6 },
     { name = "F7",        code = Key.F7 },
     { name = "F12",       code = Key.F12 },
-    { name = "INSERT",    code = Key.INS },
+    { name = "INS",       code = Key.INS },
+    { name = "DEL",       code = Key.DEL },
     { name = "HOME",      code = Key.HOME },
     { name = "END",       code = Key.END },
-    { name = "PAGE_UP",   code = Key.PAGE_UP },
-    { name = "PAGE_DOWN", code = Key.PAGE_DOWN },
+    { name = "PGUP",      code = Key.PAGE_UP },
+    { name = "PGDN",      code = Key.PAGE_DOWN },
+    { name = "NUM0",      code = Key.NUM_ZERO },
+    { name = "NUM1",      code = Key.NUM_ONE },
+    { name = "NUM2",      code = Key.NUM_TWO },
+    { name = "NUM3",      code = Key.NUM_THREE },
+    { name = "NUM4",      code = Key.NUM_FOUR },
+    { name = "NUM5",      code = Key.NUM_FIVE },
+    { name = "NUM6",      code = Key.NUM_SIX },
+    { name = "NUM7",      code = Key.NUM_SEVEN },
+    { name = "NUM8",      code = Key.NUM_EIGHT },
+    { name = "NUM9",      code = Key.NUM_NINE },
+    { name = "0",         code = Key.ZERO },
+    { name = "1",         code = Key.ONE },
+    { name = "2",         code = Key.TWO },
+    { name = "3",         code = Key.THREE },
+    { name = "4",         code = Key.FOUR },
+    { name = "5",         code = Key.FIVE },
+    { name = "6",         code = Key.SIX },
+    { name = "7",         code = Key.SEVEN },
+    { name = "8",         code = Key.EIGHT },
+    { name = "9",         code = Key.NINE },
+    { name = "A", code = Key.A }, { name = "B", code = Key.B }, { name = "C", code = Key.C },
+    { name = "D", code = Key.D }, { name = "E", code = Key.E }, { name = "F", code = Key.F },
+    { name = "G", code = Key.G }, { name = "H", code = Key.H }, { name = "I", code = Key.I },
+    { name = "J", code = Key.J }, { name = "K", code = Key.K }, { name = "L", code = Key.L },
+    { name = "M", code = Key.M }, { name = "N", code = Key.N }, { name = "O", code = Key.O },
+    { name = "P", code = Key.P }, { name = "Q", code = Key.Q }, { name = "R", code = Key.R },
+    { name = "S", code = Key.S }, { name = "T", code = Key.T }, { name = "U", code = Key.U },
+    { name = "V", code = Key.V }, { name = "W", code = Key.W }, { name = "X", code = Key.X },
+    { name = "Y", code = Key.Y }, { name = "Z", code = Key.Z },
 }
 
 local I18N = {
@@ -40,7 +70,8 @@ local I18N = {
         sec_core        = "◆ 核心作弊功能",
         sec_quick       = "◆ 快捷数值微调",
         sec_lang        = "◆ 语言设置 / Language",
-        sec_keys        = "◆ 按键绑定 (点击循环切换，立即生效)",
+        sec_keys        = "◆ 按键绑定 (点击后按下对应按键，ESC取消)",
+        press_key       = "请按键...",
         btn_reveal      = "透视并翻开桌面所有酒杯",
         btn_god_off     = "防醉防吐锁",
         btn_god_on      = "防醉锁【开】",
@@ -87,7 +118,9 @@ local I18N = {
         msg_max         = "玩家酒量上限设为 999",
         msg_coin999     = "玩家硬币设为 999",
         msg_fam30       = "酒鬼女神酒精 +30",
-        msg_key_changed = "按键已更新并保存: %s -> [%s]",
+        msg_wait_key    = "请按下键盘上要绑定给「%s」的按键 (ESC 取消)",
+        msg_key_cancel  = "已取消按键绑定",
+        msg_key_changed = "按键已绑定并保存: %s -> [%s]",
         msg_key_reset   = "所有按键已重置为默认 (F1-F6)",
     },
     en = {
@@ -98,7 +131,8 @@ local I18N = {
         sec_core        = "◆ Core Cheats",
         sec_quick       = "◆ Quick Value Tweaks",
         sec_lang        = "◆ Language / 语言",
-        sec_keys        = "◆ Keybinds (Click to cycle, instant apply)",
+        sec_keys        = "◆ Keybinds (Click then press key, ESC cancel)",
+        press_key       = "Press key...",
         btn_reveal      = "Reveal All Board Glasses",
         btn_god_off     = "Anti-Drunk Lock",
         btn_god_on      = "Anti-Drunk [ON]",
@@ -145,6 +179,8 @@ local I18N = {
         msg_max         = "Player alcohol max set to 999",
         msg_coin999     = "Player coins set to 999",
         msg_fam30       = "Femme Sour alcohol +30",
+        msg_wait_key    = "Press any key for '%s' (ESC to cancel)",
+        msg_key_cancel  = "Keybind cancelled",
         msg_key_changed = "Keybind saved: %s -> [%s]",
         msg_key_reset   = "Keybinds reset to defaults (F1-F6)",
     },
@@ -154,6 +190,8 @@ local state = {
     lang               = "zh",
     page               = "main", -- "main" | "settings"
     keys               = {},
+    listeningAction    = nil,    -- 当前正在等待键盘录入的功能名
+    listeningLabelKey  = nil,
     speedIndex         = 1,
     speedSteps         = { 1.0, 2.0, 3.0, 0.5 },
     godMode            = false,
@@ -299,34 +337,47 @@ local function bust_fam(out)
     emit(out, ok and T("msg_bust_ok") or (T("msg_not_in") .. ": " .. tostring(err)))
 end
 
-local function is_key_used_by_other(keyName, selfAction)
-    for act, bound in pairs(state.keys) do
-        if act ~= selfAction and bound == keyName then
-            return true
-        end
-    end
-    return false
+-- 进入「按下对应按键」录入模式
+local function start_listen_key(action, labelKey)
+    state.listeningAction = action
+    state.listeningLabelKey = labelKey
+    emit(nil, string.format(T("msg_wait_key"), T(labelKey)))
+    if menuPanel then menuPanel:Rebuild() end
 end
 
-local function cycle_keybind(action, labelKey)
-    local cur = state.keys[action]
-    local idx = 1
-    for i, entry in ipairs(KEY_POOL) do
-        if entry.name == cur then idx = i break end
-    end
-    for step = 1, #KEY_POOL do
-        local cand = KEY_POOL[((idx - 1 + step) % #KEY_POOL) + 1].name
-        if not is_key_used_by_other(cand, action) then
-            state.keys[action] = cand
-            save_config()
-            emit(nil, string.format(T("msg_key_changed"), T(labelKey), cand))
-            if menuPanel then menuPanel:Rebuild() end
-            return
+local function apply_captured_key(keyName)
+    local action = state.listeningAction
+    local labelKey = state.listeningLabelKey
+    if not action then return end
+
+    local oldKey = state.keys[action]
+    -- 若其他功能已占用该键，则与原键互换，避免重复冲突
+    for otherAct, otherKey in pairs(state.keys) do
+        if otherAct ~= action and otherKey == keyName then
+            state.keys[otherAct] = oldKey
+            break
         end
     end
+
+    state.keys[action] = keyName
+    state.listeningAction = nil
+    state.listeningLabelKey = nil
+    save_config()
+    emit(nil, string.format(T("msg_key_changed"), T(labelKey), keyName))
+    if menuPanel then menuPanel:Rebuild() end
+end
+
+local function cancel_listen_key()
+    if not state.listeningAction then return end
+    state.listeningAction = nil
+    state.listeningLabelKey = nil
+    emit(nil, T("msg_key_cancel"))
+    if menuPanel then menuPanel:Rebuild() end
 end
 
 local function reset_all_keybinds()
+    state.listeningAction = nil
+    state.listeningLabelKey = nil
     for k, v in pairs(DEFAULT_KEYS) do state.keys[k] = v end
     save_config()
     emit(nil, T("msg_key_reset"))
@@ -344,6 +395,15 @@ local function set_language(lang)
     end
 end
 
+local function key_btn_spec(action, labelKey)
+    local isWaiting = (state.listeningAction == action)
+    return {
+        label   = T(labelKey),
+        hotkey  = isWaiting and T("press_key") or ("[" .. state.keys[action] .. "]"),
+        onClick = function() start_listen_key(action, labelKey) end,
+    }
+end
+
 -- 构建主页面与设置页面
 local function build_menu_content(p)
     uiRefs = {}
@@ -358,18 +418,15 @@ local function build_menu_content(p)
         if langRow[2] then langRow[2].setActive(state.lang == "en") end
 
         p:AddSection(T("sec_keys"))
-        p:AddButtonRow({
-            { label = T("k_toggle"),  hotkey = "[" .. state.keys.toggle .. "]",  onClick = function() cycle_keybind("toggle",  "k_toggle") end },
-            { label = T("k_reveal"),  hotkey = "[" .. state.keys.reveal .. "]",  onClick = function() cycle_keybind("reveal",  "k_reveal") end },
-        })
-        p:AddButtonRow({
-            { label = T("k_godmode"), hotkey = "[" .. state.keys.godmode .. "]", onClick = function() cycle_keybind("godmode", "k_godmode") end },
-            { label = T("k_speed"),   hotkey = "[" .. state.keys.speed .. "]",   onClick = function() cycle_keybind("speed",   "k_speed") end },
-        })
-        p:AddButtonRow({
-            { label = T("k_coin"),    hotkey = "[" .. state.keys.coin .. "]",    onClick = function() cycle_keybind("coin",    "k_coin") end },
-            { label = T("k_bust"),    hotkey = "[" .. state.keys.bust .. "]",    onClick = function() cycle_keybind("bust",    "k_bust") end },
-        })
+        local kr1 = p:AddButtonRow({ key_btn_spec("toggle",  "k_toggle"),  key_btn_spec("reveal", "k_reveal") })
+        local kr2 = p:AddButtonRow({ key_btn_spec("godmode", "k_godmode"), key_btn_spec("speed",  "k_speed") })
+        local kr3 = p:AddButtonRow({ key_btn_spec("coin",    "k_coin"),    key_btn_spec("bust",   "k_bust") })
+        if kr1[1] then kr1[1].setActive(state.listeningAction == "toggle") end
+        if kr1[2] then kr1[2].setActive(state.listeningAction == "reveal") end
+        if kr2[1] then kr2[1].setActive(state.listeningAction == "godmode") end
+        if kr2[2] then kr2[2].setActive(state.listeningAction == "speed") end
+        if kr3[1] then kr3[1].setActive(state.listeningAction == "coin") end
+        if kr3[2] then kr3[2].setActive(state.listeningAction == "bust") end
 
         p:AddButton(T("btn_reset_keys"), nil, function() reset_all_keybinds() end)
         uiRefs.statusTxt = p:AddText(T("status_prefix") .. state.lastMessage, 9, PF.UI.Colors.TextMuted, 6, 0)
@@ -443,6 +500,8 @@ menuPanel = PF.UI.CreateInGamePanel("PukeyCheatMenuUMG", build_menu_content, {
             return state.page == "settings" and T("btn_back") or T("btn_settings")
         end,
         onClick = function()
+            state.listeningAction = nil
+            state.listeningLabelKey = nil
             state.page = (state.page == "settings") and "main" or "settings"
             menuPanel:Rebuild()
         end,
@@ -499,8 +558,12 @@ end
 
 menuPanel:SetOnTick(refresh_live_ui)
 
--- 动态热键分发（支持在设置页随时修改按键且无需重启立即生效）
+-- 键盘按下分发：若处于「等待按键录入」状态则捕获并绑定；否则执行对应功能
 local function dispatch_hotkey(keyName)
+    if state.listeningAction then
+        apply_captured_key(keyName)
+        return
+    end
     if keyName == state.keys.toggle then
         menuPanel:SetTitle(T("title"))
         menuPanel:Toggle()
@@ -519,9 +582,19 @@ local function dispatch_hotkey(keyName)
 end
 
 for _, entry in ipairs(KEY_POOL) do
-    local kName = entry.name
-    PF.Gameplay.BindKey(entry.code, {}, "CheatMenu_Pool_" .. kName, function()
-        dispatch_hotkey(kName)
+    if entry.code ~= nil then
+        local kName = entry.name
+        PF.Gameplay.BindKey(entry.code, {}, "CheatMenu_Key_" .. kName, function()
+            dispatch_hotkey(kName)
+        end)
+    end
+end
+
+if Key.ESCAPE ~= nil then
+    PF.Gameplay.BindKey(Key.ESCAPE, {}, "CheatMenu_Key_ESC", function()
+        if state.listeningAction then
+            cancel_listen_key()
+        end
     end)
 end
 
