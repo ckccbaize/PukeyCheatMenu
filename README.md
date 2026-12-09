@@ -22,14 +22,16 @@
 2. **PukeyModKit（核心框架）**：[ckccbaize/PukeyModKit](https://github.com/ckccbaize/PukeyModKit)
 
 ### 2. 安装方法
-1. 先按 [PukeyModKit](https://github.com/ckccbaize/PukeyModKit) 说明安装 RE-UE4SS 与 `PukeyModFramework`。
-2. 将本仓库的 `ue4ss/` 文件夹覆盖合并到游戏目录：
+1. **安装前置加载器**：从 [RE-UE4SS experimental-latest](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/experimental-latest) 下载最新包，将 `dwmapi.dll` 与 `ue4ss/` 解压到游戏目录：
    `...\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\`
-3. 打开 `Binaries\Win64\ue4ss\Mods\mods.txt`，在 `; Built-in keybinds` 之前添加：
+2. **安装前置框架**：从 [PukeyModKit Releases](https://github.com/ckccbaize/PukeyModKit/releases/latest) 下载 `PukeyModKit.zip`，将压缩包内的 `ue4ss/` 文件夹解压覆盖到上述 `Binaries\Win64\` 目录。
+3. **安装本模组**：从本仓库 [Releases](https://github.com/ckccbaize/PukeyCheatMenu/releases/latest) 下载 `PukeyCheatMenu.zip`，将压缩包内的 `ue4ss/` 解压覆盖到上述 `Binaries\Win64\` 目录。
+4. **启用模组**：打开 `Binaries\Win64\ue4ss\Mods\mods.txt`，在 `; Built-in keybinds` 之前添加：
    ```ini
    PukeyModFramework : 1
    PukeyCheatMenu : 1
    ```
+5. 启动游戏，进入主界面或牌桌后按 **`F1`** 即可打开菜单。
 
 ### 3. 功能与快捷键（支持鼠标直接点击游戏内菜单）
 * **`F1`**：打开 / 隐藏游戏内原生 UMG 菜单
@@ -49,14 +51,16 @@
 2. **PukeyModKit (Core Framework)**: [ckccbaize/PukeyModKit](https://github.com/ckccbaize/PukeyModKit)
 
 ### 2. Installation
-1. Install RE-UE4SS and `PukeyModFramework` by following [PukeyModKit](https://github.com/ckccbaize/PukeyModKit).
-2. Merge `ue4ss/` from this repository into:
+1. **Install RE-UE4SS**: Download from [RE-UE4SS experimental-latest](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/experimental-latest) and extract `dwmapi.dll` + `ue4ss/` into:
    `...\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Binaries\Win64\`
-3. Enable both in `Binaries\Win64\ue4ss\Mods\mods.txt` before `; Built-in keybinds`:
+2. **Install Core Framework**: Download `PukeyModKit.zip` from [PukeyModKit Releases](https://github.com/ckccbaize/PukeyModKit/releases/latest) and extract its `ue4ss/` folder into `Binaries\Win64\`.
+3. **Install This Mod**: Download `PukeyCheatMenu.zip` from [Releases](https://github.com/ckccbaize/PukeyCheatMenu/releases/latest) and extract its `ue4ss/` folder into `Binaries\Win64\`.
+4. **Enable Mods**: Open `Binaries\Win64\ue4ss\Mods\mods.txt` and add before `; Built-in keybinds`:
    ```ini
    PukeyModFramework : 1
    PukeyCheatMenu : 1
    ```
+5. Launch the game and press **`F1`** to open the in-game menu.
 
 ### 3. Features & Hotkeys (Mouse-clickable in-game UMG panel)
 * **`F1`**: Toggle in-game UMG menu
