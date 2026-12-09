@@ -559,15 +559,27 @@ end
 menuPanel:SetOnTick(refresh_live_ui)
 
 -- 键盘按下分发：若处于「等待按键录入」状态则捕获并绑定；否则执行对应功能
+local lastToggleTime = 0
 local function dispatch_hotkey(keyName)
     if state.listeningAction then
         apply_captured_key(keyName)
         return
     end
     if keyName == state.keys.toggle then
-        menuPanel:SetTitle(T("title"))
-        menuPanel:Toggle()
-        if menuPanel.visible then refresh_live_ui() end
+        local now = os.clock()
+        if (now - lastToggleTime) < 0.25 then return end
+        lastToggleTime = now
+        if menuPanel.visible then
+            state.page = "main"
+            state.listeningAction = nil
+            state.listeningLabelKey = nil
+            menuPanel:SetVisible(false)
+        else
+            state.page = "main"
+            menuPanel:SetTitle(T("title"))
+            menuPanel:SetVisible(true)
+            refresh_live_ui()
+        end
     elseif keyName == state.keys.reveal then
         reveal_glasses()
     elseif keyName == state.keys.godmode then
