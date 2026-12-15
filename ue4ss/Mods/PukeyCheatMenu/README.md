@@ -1,12 +1,16 @@
 > **【非官方粉丝衍生作品 / Unofficial Fan-made Derivative Work】**
 > 本模组为基于 PukeyModFramework 开发的非官方粉丝作品，与 WHO YOU / Alliance Arts Inc. 无任何关联，亦不代表任何官方内容。需正版《PUKEY GODDESS SHOT TRICK》方可运行。
 
-# PukeyCheatMenu (v0.5.0)
+# PukeyCheatMenu (v0.6.0)
 
 基于 `PukeyModFramework` 构建的游戏内原生 UMG 哥特风作弊菜单。
 
+## 可视化管理
+
+安装 `PukeyModManager` 后，可在首页「模组管理 / MODS」中持久化开关本模组，并点击「打开作弊菜单」。菜单内提供「返回模组管理」与「关闭菜单」按钮。关闭模组会撤销防醉锁、无视醉度、手牌上限和倍速等持续效果；已经发生的一次性数值修改不会回滚。
+
 ## 功能与快捷键
-- `F1`：打开/隐藏游戏内「酒鬼女神作弊菜单」
+- `F1`：直接打开/隐藏作弊菜单的可配置后备按键
 - `F2`：透视并翻开桌面所有酒杯（按镜头从左到右 1-3 排序）
 - `F3`：开关玩家防醉防吐锁（酒精自动归零）
 - `F4`：切换游戏倍速（`1.0x / 2.0x / 3.0x / 0.5x`）

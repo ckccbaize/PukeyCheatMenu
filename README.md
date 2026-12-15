@@ -35,7 +35,7 @@
    PukeyModFramework : 1
    PukeyCheatMenu : 1
    ```
-5. 启动游戏，进入主界面或牌桌后按 **`F1`** 即可打开菜单。
+5. 推荐同时安装 **PukeyModManager**。启动游戏后点击首页左下角「模组管理 / MODS」，即可开启或关闭 CheatMenu，并点击「打开作弊菜单」进入功能页。菜单内提供「返回模组管理」和「关闭菜单」按钮；**F1** 仅作为可自定义的直接打开后备方式。
 
 ### 3. 功能与快捷键（支持鼠标直接点击游戏内菜单）
 * **`F1`**：打开 / 隐藏游戏内原生 UMG 菜单
@@ -64,7 +64,7 @@
    PukeyModFramework : 1
    PukeyCheatMenu : 1
    ```
-5. Launch the game and press **`F1`** to open the in-game menu.
+5. **PukeyModManager is recommended.** Use the title-screen **Mod Manager / MODS** button to enable/disable CheatMenu and open its UI. The cheat menu includes visible **Back to Mod Manager** and **Close** controls; **`F1`** remains a configurable direct-open fallback.
 
 ### 3. Features & Hotkeys (Mouse-clickable in-game UMG panel)
 * **`F1`**: Toggle in-game UMG menu

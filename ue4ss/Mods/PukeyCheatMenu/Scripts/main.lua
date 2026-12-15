@@ -1,6 +1,22 @@
 local PF = require("PukeyFramework")
 
-PF.Log.Info("CheatMenu", "=== PukeyCheatMenu v0.5.0 (Press-to-Bind + i18n) Initializing ===")
+-- Optional cross-Lua-state client; direct F1 mode remains available without it.
+do
+    local path = "ue4ss/Mods/PukeyModManager/Scripts/client.lua"
+    local f = io.open(path, "rb")
+    if f then
+        f:close()
+        local ok, client = pcall(dofile, path)
+        if ok and type(client) == "table" then
+            client.Init(PF)
+            PF.ModManager = client
+        else
+            PF.Log.Warn("CheatMenu", "Mod Manager client could not load: " .. tostring(client))
+        end
+    end
+end
+
+PF.Log.Info("CheatMenu", "=== PukeyCheatMenu v0.6.0 (Mod Manager + Press-to-Bind + i18n) Initializing ===")
 
 -- 配置文件路径（自动持久化语言与按键绑定）
 local CONFIG_PATH = "ue4ss/Mods/PukeyCheatMenu/user_config.ini"
@@ -201,6 +217,7 @@ local I18N = {
 }
 
 local state = {
+    modEnabled         = true,
     lang               = "zh",
     page               = "main", -- "main" | "settings"
     keys               = {},
@@ -226,7 +243,9 @@ local function load_config()
     if not f then return end
     for line in f:lines() do
         local k, v = line:match("^%s*([%w_]+)%s*=%s*([%w_]+)%s*$")
-        if k == "lang" and I18N[v] then
+        if k == "enabled" then
+            state.modEnabled = v ~= "0"
+        elseif k == "lang" and I18N[v] then
             state.lang = v
         elseif k and k:sub(1, 4) == "key_" then
             local action = k:sub(5)
@@ -241,6 +260,7 @@ end
 local function save_config()
     local f = io.open(CONFIG_PATH, "w")
     if not f then return end
+    f:write("enabled=" .. (state.modEnabled and "1" or "0") .. "\n")
     f:write("lang=" .. state.lang .. "\n")
     for _, act in ipairs({ "toggle", "reveal", "godmode", "speed", "coin", "bust" }) do
         f:write("key_" .. act .. "=" .. tostring(state.keys[act] or DEFAULT_KEYS[act]) .. "\n")
@@ -446,6 +466,40 @@ local function key_btn_spec(action, labelKey)
     }
 end
 
+local function set_mod_enabled(enabled)
+    state.modEnabled = enabled == true
+    if not state.modEnabled then
+        -- 撤销可持续撤销的效果；不回滚硬币、酒精等已经发生的一次性修改。
+        if state.godMode then toggle_godmode() end
+        if state.ignoreTrickAlcohol then toggle_ignore_trick_alcohol() end
+        if state.unlimitedHand then toggle_unlimited_hand() end
+        state.speedIndex = 1
+        PF.Gameplay.SetTimeDilation(1.0)
+        state.listeningAction = nil
+        state.listeningLabelKey = nil
+        state.page = "main"
+        if menuPanel then menuPanel:SetVisible(false) end
+    end
+    save_config()
+    emit(nil, state.modEnabled and "CheatMenu 已开启" or "CheatMenu 已关闭，持续效果已撤销")
+    PF.Log.Info("CheatMenu", "Mod enabled=" .. tostring(state.modEnabled) .. " (state saved)")
+    return true
+end
+
+local function add_navigation_buttons(p)
+    if PF.ModManager then
+        p:AddButtonRow({
+            { label = "返回模组管理", onClick = function()
+                menuPanel:SetVisible(false)
+                PF.ModManager.Open()
+            end },
+            { label = "关闭菜单", onClick = function() menuPanel:SetVisible(false) end },
+        })
+    else
+        p:AddButton("关闭菜单", nil, function() menuPanel:SetVisible(false) end)
+    end
+end
+
 -- 构建主页面与设置页面
 local function build_menu_content(p)
     uiRefs = {}
@@ -471,6 +525,7 @@ local function build_menu_content(p)
         if kr3[2] then kr3[2].setActive(state.listeningAction == "bust") end
 
         p:AddButton(T("btn_reset_keys"), nil, function() reset_all_keybinds() end)
+        add_navigation_buttons(p)
         uiRefs.statusTxt = p:AddText(T("status_prefix") .. state.lastMessage, 9, PF.UI.Colors.TextMuted, 6, 0)
         return
     end
@@ -540,11 +595,17 @@ local function build_menu_content(p)
         end },
     })
 
+    add_navigation_buttons(p)
     uiRefs.statusTxt = p:AddText(T("status_prefix") .. state.lastMessage, 9, PF.UI.Colors.TextMuted, 5, 0)
 end
 
 menuPanel = PF.UI.CreateInGamePanel("PukeyCheatMenuUMG", build_menu_content, {
     title = T("title"),
+    center = true,
+    x = 0,
+    y = 0,
+    width = 520,
+    angle = 0.0,
     headerButton = {
         label = function()
             return state.page == "settings" and T("btn_back") or T("btn_settings")
@@ -615,6 +676,7 @@ local function dispatch_hotkey(keyName)
         apply_captured_key(keyName)
         return
     end
+    if not state.modEnabled then return end
     if keyName == state.keys.toggle then
         local now = os.clock()
         if (now - lastToggleTime) < 0.25 then return end
@@ -656,19 +718,60 @@ if Key.ESCAPE ~= nil then
     PF.Gameplay.BindKey(Key.ESCAPE, {}, "CheatMenu_Key_ESC", function()
         if state.listeningAction then
             cancel_listen_key()
+        elseif menuPanel.visible then
+            menuPanel:SetVisible(false)
         end
     end)
 end
 
--- 控制台指令
-PF.Gameplay.RegisterCommand("cheat_reveal",       "Reveal all glasses",             function(p, fc, out) reveal_glasses(out) end)
-PF.Gameplay.RegisterCommand("cheat_godmode",      "Toggle alcohol lock",            function(p, fc, out) toggle_godmode(out) end)
-PF.Gameplay.RegisterCommand("cheat_ignore_trick", "Toggle ignore trick alcohol",    function(p, fc, out) toggle_ignore_trick_alcohol(out) end)
-PF.Gameplay.RegisterCommand("cheat_hand_limit",   "Toggle unlimited hand limit",    function(p, fc, out) toggle_unlimited_hand(out) end)
-PF.Gameplay.RegisterCommand("cheat_unseal",       "Add Coins + unseal tricks",      function(p, fc, out) boost_coin_and_unseal(out) end)
-PF.Gameplay.RegisterCommand("cheat_bust_fam",     "Instant bust bartender",         function(p, fc, out) bust_fam(out) end)
-PF.Gameplay.RegisterCommand("cheat_bust_self",    "Instant bust player",            function(p, fc, out) bust_self(out) end)
-PF.Gameplay.RegisterCommand("cheat_open_door",    "Grant all keys & unlock door",   function(p, fc, out) unlock_keys_and_door(out) end)
-PF.Gameplay.RegisterCommand("cheat_event090",     "Trigger Event\\EVENT_090 script", function(p, fc, out) trigger_event_090(out) end)
+-- 控制台指令也遵循模组总开关。
+local function when_enabled(fn)
+    return function(p, fc, out)
+        if not state.modEnabled then
+            local msg = "CheatMenu is disabled in Mod Manager"
+            print("[CheatMenu] " .. msg .. "\n")
+            if out and out:IsValid() then out:Log(msg) end
+            return
+        end
+        return fn(p, fc, out)
+    end
+end
 
-PF.Log.Info("CheatMenu", "PukeyCheatMenu v0.5 ready! Press [" .. state.keys.toggle .. "] in-game to open menu.")
+PF.Gameplay.RegisterCommand("cheat_reveal",       "Reveal all glasses",             when_enabled(function(p, fc, out) reveal_glasses(out) end))
+PF.Gameplay.RegisterCommand("cheat_godmode",      "Toggle alcohol lock",            when_enabled(function(p, fc, out) toggle_godmode(out) end))
+PF.Gameplay.RegisterCommand("cheat_ignore_trick", "Toggle ignore trick alcohol",    when_enabled(function(p, fc, out) toggle_ignore_trick_alcohol(out) end))
+PF.Gameplay.RegisterCommand("cheat_hand_limit",   "Toggle unlimited hand limit",    when_enabled(function(p, fc, out) toggle_unlimited_hand(out) end))
+PF.Gameplay.RegisterCommand("cheat_unseal",       "Add Coins + unseal tricks",      when_enabled(function(p, fc, out) boost_coin_and_unseal(out) end))
+PF.Gameplay.RegisterCommand("cheat_bust_fam",     "Instant bust bartender",         when_enabled(function(p, fc, out) bust_fam(out) end))
+PF.Gameplay.RegisterCommand("cheat_bust_self",    "Instant bust player",            when_enabled(function(p, fc, out) bust_self(out) end))
+PF.Gameplay.RegisterCommand("cheat_open_door",    "Grant all keys & unlock door",   when_enabled(function(p, fc, out) unlock_keys_and_door(out) end))
+PF.Gameplay.RegisterCommand("cheat_event090",     "Trigger Event\\EVENT_090 script", when_enabled(function(p, fc, out) trigger_event_090(out) end))
+
+if PF.ModManager then
+    local ok, err = PF.ModManager.Register({
+        id = "PukeyCheatMenu",
+        name = "酒鬼女神作弊菜单",
+        version = "0.6.0",
+        description = "酒杯透视、数值调整与持续作弊效果；一次性数值修改不会在关闭时回滚。",
+        isEnabled = function() return state.modEnabled end,
+        setEnabled = set_mod_enabled,
+        getDetail = function()
+            local effects = {}
+            if state.godMode then effects[#effects + 1] = "防醉锁" end
+            if state.ignoreTrickAlcohol then effects[#effects + 1] = "无视醉度" end
+            if state.unlimitedHand then effects[#effects + 1] = "手牌上限" end
+            if state.speedIndex ~= 1 then effects[#effects + 1] = "倍速" end
+            return #effects > 0 and ("生效中：" .. table.concat(effects, "、")) or "无持续效果"
+        end,
+        onOpen = function()
+            if not state.modEnabled then return false, "CheatMenu is disabled" end
+            state.page = "main"
+            menuPanel:SetTitle(T("title"))
+            return menuPanel:SetVisible(true)
+        end,
+        openLabel = "打开作弊菜单",
+    })
+    if not ok then PF.Log.Warn("CheatMenu", "Mod Manager registration failed: " .. tostring(err)) end
+end
+
+PF.Log.Info("CheatMenu", "PukeyCheatMenu v0.6.0 ready! Use the Mod Manager or [" .. state.keys.toggle .. "] to open the menu.")
