@@ -82,7 +82,10 @@ local I18N = {
         btn_hand_on     = "手牌上限【99】",
         btn_coin        = "硬币+100&解封",
         btn_bust        = "一键灌醉女神",
+        btn_open_door   = "全钥匙/一键开门",
+        btn_event090    = "触发 EVENT_090",
         q_zero          = "酒精归零",
+        q_bust_self     = "灌醉自己",
         q_max           = "上限999",
         q_coin          = "硬币999",
         q_fam           = "女神+30",
@@ -113,6 +116,10 @@ local I18N = {
         msg_hand_off    = "手牌无上限：已关闭并还原",
         msg_coin_ok     = "硬币 +100 & 解封把戏完成",
         msg_bust_ok     = "已一键灌醉酒鬼女神！",
+        msg_bust_self   = "已一键灌醉自己！",
+        msg_door_ok     = "已发放 %d 把钥匙并尝试解锁后屋门",
+        msg_event090_ok = "已直接触发剧情: %s",
+        msg_event090_er = "触发 EVENT_090 失败: %s",
         msg_not_in      = "未进入对局",
         msg_zero        = "玩家酒精已归零",
         msg_max         = "玩家酒量上限设为 999",
@@ -143,7 +150,10 @@ local I18N = {
         btn_hand_on     = "Hand Limit [99]",
         btn_coin        = "+100 Coin&Unseal",
         btn_bust        = "Instant Bust Fam",
+        btn_open_door   = "All Keys / Door",
+        btn_event090    = "Trigger EVENT_090",
         q_zero          = "Alc = 0",
+        q_bust_self     = "Bust Self",
         q_max           = "Max 999",
         q_coin          = "Coin 999",
         q_fam           = "Fam +30",
@@ -174,6 +184,10 @@ local I18N = {
         msg_hand_off    = "Unlimited Hand: Restored",
         msg_coin_ok     = "+100 Coins & Tricks Unsealed",
         msg_bust_ok     = "Femme Sour busted!",
+        msg_bust_self   = "Player busted!",
+        msg_door_ok     = "Granted %d key(s) & unlocked BackRoomDoor",
+        msg_event090_ok = "Triggered script: %s",
+        msg_event090_er = "Failed to trigger EVENT_090: %s",
         msg_not_in      = "Not in an active match",
         msg_zero        = "Player alcohol set to 0",
         msg_max         = "Player alcohol max set to 999",
@@ -337,6 +351,34 @@ local function bust_fam(out)
     emit(out, ok and T("msg_bust_ok") or (T("msg_not_in") .. ": " .. tostring(err)))
 end
 
+local function bust_self(out)
+    -- 若开启了防醉锁则自动先关闭，避免酒精被立刻拉回 0
+    if state.godMode then
+        state.godMode = false
+        PF.Values.Unlock("Bacchus_PlayerAlcoholZero")
+        if uiRefs.btnGod then
+            uiRefs.btnGod.setActive(false)
+            uiRefs.btnGod.setLabel(T("btn_god_off"), "[" .. state.keys.godmode .. "]")
+        end
+    end
+    local ok, err = PF.Game.BustPlayer()
+    emit(out, ok and T("msg_bust_self") or (T("msg_not_in") .. ": " .. tostring(err)))
+end
+
+local function unlock_keys_and_door(out)
+    local granted, unlocked = PF.Game.GrantAllKeyItemsAndUnlockDoor()
+    emit(out, string.format(T("msg_door_ok"), granted) .. (unlocked and " [OK]" or ""))
+end
+
+local function trigger_event_090(out)
+    local ok, info = PF.Game.TriggerEvent090()
+    if ok then
+        emit(out, string.format(T("msg_event090_ok"), tostring(info)))
+    else
+        emit(out, string.format(T("msg_event090_er"), tostring(info)))
+    end
+end
+
 -- 进入「按下对应按键」录入模式
 local function start_listen_key(action, labelKey)
     state.listeningAction = action
@@ -465,11 +507,19 @@ local function build_menu_content(p)
     })
     uiRefs.btnCoin, uiRefs.btnBust = row4[1], row4[2]
 
+    p:AddButtonRow({
+        { label = T("btn_open_door"), onClick = function() unlock_keys_and_door() end },
+        { label = T("btn_event090"),  onClick = function() trigger_event_090() end },
+    })
+
     p:AddSection(T("sec_quick"))
     p:AddQuickRow({
         { label = T("q_zero"), onClick = function()
             local ok = PF.Game.SetPlayerAlcohol(0, true)
             emit(nil, ok and T("msg_zero") or T("msg_not_in"))
+        end },
+        { label = T("q_bust_self"), onClick = function()
+            bust_self()
         end },
         { label = T("q_max"), onClick = function()
             local ok = PF.Game.SetPlayerAlcoholMax(999)
@@ -617,5 +667,8 @@ PF.Gameplay.RegisterCommand("cheat_ignore_trick", "Toggle ignore trick alcohol",
 PF.Gameplay.RegisterCommand("cheat_hand_limit",   "Toggle unlimited hand limit",    function(p, fc, out) toggle_unlimited_hand(out) end)
 PF.Gameplay.RegisterCommand("cheat_unseal",       "Add Coins + unseal tricks",      function(p, fc, out) boost_coin_and_unseal(out) end)
 PF.Gameplay.RegisterCommand("cheat_bust_fam",     "Instant bust bartender",         function(p, fc, out) bust_fam(out) end)
+PF.Gameplay.RegisterCommand("cheat_bust_self",    "Instant bust player",            function(p, fc, out) bust_self(out) end)
+PF.Gameplay.RegisterCommand("cheat_open_door",    "Grant all keys & unlock door",   function(p, fc, out) unlock_keys_and_door(out) end)
+PF.Gameplay.RegisterCommand("cheat_event090",     "Trigger Event\\EVENT_090 script", function(p, fc, out) trigger_event_090(out) end)
 
 PF.Log.Info("CheatMenu", "PukeyCheatMenu v0.5 ready! Press [" .. state.keys.toggle .. "] in-game to open menu.")
