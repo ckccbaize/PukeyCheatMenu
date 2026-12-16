@@ -16,49 +16,49 @@ local DEFAULT_KEYS = {
 
 -- 全键盘可绑定安全按键池（自动避开 F8/F9/F10/F11 框架与控制台热键）
 local KEY_POOL = {
-    { name = "F1",        code = Key.F1 },
-    { name = "F2",        code = Key.F2 },
-    { name = "F3",        code = Key.F3 },
-    { name = "F4",        code = Key.F4 },
-    { name = "F5",        code = Key.F5 },
-    { name = "F6",        code = Key.F6 },
-    { name = "F7",        code = Key.F7 },
-    { name = "F12",       code = Key.F12 },
-    { name = "INS",       code = Key.INS },
-    { name = "DEL",       code = Key.DEL },
-    { name = "HOME",      code = Key.HOME },
-    { name = "END",       code = Key.END },
-    { name = "PGUP",      code = Key.PAGE_UP },
-    { name = "PGDN",      code = Key.PAGE_DOWN },
-    { name = "NUM0",      code = Key.NUM_ZERO },
-    { name = "NUM1",      code = Key.NUM_ONE },
-    { name = "NUM2",      code = Key.NUM_TWO },
-    { name = "NUM3",      code = Key.NUM_THREE },
-    { name = "NUM4",      code = Key.NUM_FOUR },
-    { name = "NUM5",      code = Key.NUM_FIVE },
-    { name = "NUM6",      code = Key.NUM_SIX },
-    { name = "NUM7",      code = Key.NUM_SEVEN },
-    { name = "NUM8",      code = Key.NUM_EIGHT },
-    { name = "NUM9",      code = Key.NUM_NINE },
-    { name = "0",         code = Key.ZERO },
-    { name = "1",         code = Key.ONE },
-    { name = "2",         code = Key.TWO },
-    { name = "3",         code = Key.THREE },
-    { name = "4",         code = Key.FOUR },
-    { name = "5",         code = Key.FIVE },
-    { name = "6",         code = Key.SIX },
-    { name = "7",         code = Key.SEVEN },
-    { name = "8",         code = Key.EIGHT },
-    { name = "9",         code = Key.NINE },
-    { name = "A", code = Key.A }, { name = "B", code = Key.B }, { name = "C", code = Key.C },
-    { name = "D", code = Key.D }, { name = "E", code = Key.E }, { name = "F", code = Key.F },
-    { name = "G", code = Key.G }, { name = "H", code = Key.H }, { name = "I", code = Key.I },
-    { name = "J", code = Key.J }, { name = "K", code = Key.K }, { name = "L", code = Key.L },
-    { name = "M", code = Key.M }, { name = "N", code = Key.N }, { name = "O", code = Key.O },
-    { name = "P", code = Key.P }, { name = "Q", code = Key.Q }, { name = "R", code = Key.R },
-    { name = "S", code = Key.S }, { name = "T", code = Key.T }, { name = "U", code = Key.U },
-    { name = "V", code = Key.V }, { name = "W", code = Key.W }, { name = "X", code = Key.X },
-    { name = "Y", code = Key.Y }, { name = "Z", code = Key.Z },
+    { name = "F1",   ue = "F1",       code = Key.F1 },
+    { name = "F2",   ue = "F2",       code = Key.F2 },
+    { name = "F3",   ue = "F3",       code = Key.F3 },
+    { name = "F4",   ue = "F4",       code = Key.F4 },
+    { name = "F5",   ue = "F5",       code = Key.F5 },
+    { name = "F6",   ue = "F6",       code = Key.F6 },
+    { name = "F7",   ue = "F7",       code = Key.F7 },
+    { name = "F12",  ue = "F12",      code = Key.F12 },
+    { name = "INS",  ue = "Insert",   code = Key.INS },
+    { name = "DEL",  ue = "Delete",   code = Key.DEL },
+    { name = "HOME", ue = "Home",     code = Key.HOME },
+    { name = "END",  ue = "End",      code = Key.END },
+    { name = "PGUP", ue = "PageUp",   code = Key.PAGE_UP },
+    { name = "PGDN", ue = "PageDown", code = Key.PAGE_DOWN },
+    { name = "NUM0", ue = "NumPadZero",  code = Key.NUM_ZERO },
+    { name = "NUM1", ue = "NumPadOne",   code = Key.NUM_ONE },
+    { name = "NUM2", ue = "NumPadTwo",   code = Key.NUM_TWO },
+    { name = "NUM3", ue = "NumPadThree", code = Key.NUM_THREE },
+    { name = "NUM4", ue = "NumPadFour",  code = Key.NUM_FOUR },
+    { name = "NUM5", ue = "NumPadFive",  code = Key.NUM_FIVE },
+    { name = "NUM6", ue = "NumPadSix",   code = Key.NUM_SIX },
+    { name = "NUM7", ue = "NumPadSeven", code = Key.NUM_SEVEN },
+    { name = "NUM8", ue = "NumPadEight", code = Key.NUM_EIGHT },
+    { name = "NUM9", ue = "NumPadNine",  code = Key.NUM_NINE },
+    { name = "0",    ue = "Zero",  code = Key.ZERO },
+    { name = "1",    ue = "One",   code = Key.ONE },
+    { name = "2",    ue = "Two",   code = Key.TWO },
+    { name = "3",    ue = "Three", code = Key.THREE },
+    { name = "4",    ue = "Four",  code = Key.FOUR },
+    { name = "5",    ue = "Five",  code = Key.FIVE },
+    { name = "6",    ue = "Six",   code = Key.SIX },
+    { name = "7",    ue = "Seven", code = Key.SEVEN },
+    { name = "8",    ue = "Eight", code = Key.EIGHT },
+    { name = "9",    ue = "Nine",  code = Key.NINE },
+    { name = "A", ue = "A", code = Key.A }, { name = "B", ue = "B", code = Key.B }, { name = "C", ue = "C", code = Key.C },
+    { name = "D", ue = "D", code = Key.D }, { name = "E", ue = "E", code = Key.E }, { name = "F", ue = "F", code = Key.F },
+    { name = "G", ue = "G", code = Key.G }, { name = "H", ue = "H", code = Key.H }, { name = "I", ue = "I", code = Key.I },
+    { name = "J", ue = "J", code = Key.J }, { name = "K", ue = "K", code = Key.K }, { name = "L", ue = "L", code = Key.L },
+    { name = "M", ue = "M", code = Key.M }, { name = "N", ue = "N", code = Key.N }, { name = "O", ue = "O", code = Key.O },
+    { name = "P", ue = "P", code = Key.P }, { name = "Q", ue = "Q", code = Key.Q }, { name = "R", ue = "R", code = Key.R },
+    { name = "S", ue = "S", code = Key.S }, { name = "T", ue = "T", code = Key.T }, { name = "U", ue = "U", code = Key.U },
+    { name = "V", ue = "V", code = Key.V }, { name = "W", ue = "W", code = Key.W }, { name = "X", ue = "X", code = Key.X },
+    { name = "Y", ue = "Y", code = Key.Y }, { name = "Z", ue = "Z", code = Key.Z },
 }
 
 local I18N = {
@@ -238,7 +238,51 @@ local function load_config()
     f:close()
 end
 
+-- 仅对实际绑定的热键注册 RegisterKeyBind（绝不全局挂 50+ 个 W/A/S/D/E 键回调）
+local KEY_BY_NAME = {}
+for _, entry in ipairs(KEY_POOL) do
+    KEY_BY_NAME[entry.name] = entry
+end
+
+local activeKeySet = {}
+local registeredKeyBinds = {}
+local dispatch_hotkey
+
+local function ensure_keybind_for(kName)
+    if not kName or kName == "" or registeredKeyBinds[kName] then return end
+    local entry = KEY_BY_NAME[kName]
+    if not entry or entry.code == nil then return end
+    registeredKeyBinds[kName] = true
+    pcall(function()
+        RegisterKeyBind(entry.code, function()
+            if state.listeningAction or not activeKeySet[kName] then
+                return
+            end
+            ExecuteInGameThread(function()
+                if dispatch_hotkey then
+                    local ok, err = pcall(dispatch_hotkey, kName)
+                    if not ok then
+                        PF.Log.Error("CheatMenu:Key:" .. kName, tostring(err))
+                    end
+                end
+            end)
+        end)
+    end)
+end
+
+local function rebuild_active_key_set()
+    activeKeySet = {}
+    for _, kName in pairs(state.keys) do
+        if kName and kName ~= "" then
+            activeKeySet[kName] = true
+            ensure_keybind_for(kName)
+        end
+    end
+end
+rebuild_active_key_set()
+
 local function save_config()
+    rebuild_active_key_set()
     local f = io.open(CONFIG_PATH, "w")
     if not f then return end
     f:write("lang=" .. state.lang .. "\n")
@@ -249,6 +293,7 @@ local function save_config()
 end
 
 load_config()
+rebuild_active_key_set()
 state.lastMessage = T("msg_ready")
 
 local uiRefs = {}
@@ -558,8 +603,12 @@ menuPanel = PF.UI.CreateInGamePanel("PukeyCheatMenuUMG", build_menu_content, {
     },
 })
 
-local function refresh_live_ui()
+local lastLiveRefreshAt = 0
+local function refresh_live_ui(force)
     if not menuPanel.visible or not menuPanel:IsAlive() or state.page ~= "main" then return end
+    local now = os.clock()
+    if not force and (now - lastLiveRefreshAt) < 0.35 then return end
+    lastLiveRefreshAt = now
 
     local pStat = PF.Game.ReadStatus(PF.Game.GetPlayerStatus())
     local bStat = PF.Game.ReadStatus(PF.Game.GetBartenderStatus())
@@ -590,27 +639,57 @@ local function refresh_live_ui()
     end
 
     if uiRefs.glassCard then
-        local glasses = PF.Game.RevealAllGlasses(false)
-        if #glasses == 0 then
+        if not pStat or not bStat then
             uiRefs.glassCard.set(T("no_glass"), PF.UI.Colors.TextMuted)
         else
-            local lines = {}
-            for i, g in ipairs(glasses) do
-                if i > 8 then break end
-                local icon = g.isSpecial and "★" or (g.finalAlcohol >= 30 and "☠" or (g.finalAlcohol <= 10 and "✦" or "◆"))
-                local multTag = (g.mult and g.mult ~= 1.0) and string.format(" (x%.1f)", g.mult) or ""
-                table.insert(lines, string.format(T("glass_line"), g.index, icon, g.name, g.finalAlcohol, multTag, g.tp))
+            local glasses = PF.Game.RevealAllGlasses(false)
+            if #glasses == 0 then
+                uiRefs.glassCard.set(T("no_glass"), PF.UI.Colors.TextMuted)
+            else
+                local lines = {}
+                for i, g in ipairs(glasses) do
+                    if i > 8 then break end
+                    local icon = g.isSpecial and "★" or (g.finalAlcohol >= 30 and "☠" or (g.finalAlcohol <= 10 and "✦" or "◆"))
+                    local multTag = (g.mult and g.mult ~= 1.0) and string.format(" (x%.1f)", g.mult) or ""
+                    table.insert(lines, string.format(T("glass_line"), g.index, icon, g.name, g.finalAlcohol, multTag, g.tp))
+                end
+                uiRefs.glassCard.set(table.concat(lines, "\n"), PF.UI.Colors.TextLight)
             end
-            uiRefs.glassCard.set(table.concat(lines, "\n"), PF.UI.Colors.TextLight)
         end
     end
 end
 
-menuPanel:SetOnTick(refresh_live_ui)
+local function poll_listen_key()
+    if not state.listeningAction then return false end
+    local pc = PF.Conn.GetPlayerController()
+    if not PF.Conn.IsValid(pc) then return true end
+    local okEsc, escPressed = pcall(function()
+        return pc:WasInputKeyJustPressed({ KeyName = FName("Escape") })
+    end)
+    if okEsc and escPressed == true then
+        cancel_listen_key()
+        return true
+    end
+    for _, entry in ipairs(KEY_POOL) do
+        local okP, pressed = pcall(function()
+            return pc:WasInputKeyJustPressed({ KeyName = FName(entry.ue) })
+        end)
+        if okP and pressed == true then
+            apply_captured_key(entry.name)
+            return true
+        end
+    end
+    return true
+end
 
--- 键盘按下分发：若处于「等待按键录入」状态则捕获并绑定；否则执行对应功能
+menuPanel:SetOnTick(function()
+    if poll_listen_key() then return end
+    refresh_live_ui(false)
+end)
+
+-- 键盘按下分发
 local lastToggleTime = 0
-local function dispatch_hotkey(keyName)
+dispatch_hotkey = function(keyName)
     if state.listeningAction then
         apply_captured_key(keyName)
         return
@@ -628,7 +707,7 @@ local function dispatch_hotkey(keyName)
             state.page = "main"
             menuPanel:SetTitle(T("title"))
             menuPanel:SetVisible(true)
-            refresh_live_ui()
+            refresh_live_ui(true)
         end
     elseif keyName == state.keys.reveal then
         reveal_glasses()
@@ -641,23 +720,6 @@ local function dispatch_hotkey(keyName)
     elseif keyName == state.keys.bust then
         bust_fam()
     end
-end
-
-for _, entry in ipairs(KEY_POOL) do
-    if entry.code ~= nil then
-        local kName = entry.name
-        PF.Gameplay.BindKey(entry.code, {}, "CheatMenu_Key_" .. kName, function()
-            dispatch_hotkey(kName)
-        end)
-    end
-end
-
-if Key.ESCAPE ~= nil then
-    PF.Gameplay.BindKey(Key.ESCAPE, {}, "CheatMenu_Key_ESC", function()
-        if state.listeningAction then
-            cancel_listen_key()
-        end
-    end)
 end
 
 -- 控制台指令
